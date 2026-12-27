@@ -249,7 +249,7 @@ fun LudoKingScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
+                .then(if (embeddedInHub) Modifier else Modifier.safeDrawingPadding())
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

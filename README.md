@@ -33,7 +33,7 @@
 ## ✨ Features
 
 - **👑 Royal `v2.2` Redesign & New Adaptive Icon** — Crisp layered launcher emblem (adaptive vectors + monochrome Android 13+ themed icon + regenerated `mdpi`–`xxxhdpi` WebP icons) and refreshed Home Hub with glowing crown medallion, high-contrast mode badge pills (`AI`, `2–6P`, `1–100`, `8-SLOT`), upgraded economy pills, and floating bottom navigation dock
-- **🪟 Top-Right Window Controls** — Compact royal utility bar (`—` Minimize, `□` / `◱` Immersive Fullscreen toggle, `✕` Close) safely guarded for phones, tablets, foldables, and desktop windowing modes
+- **🪟 Top-Right Window Controls & Multi-Window Resize** — Compact royal utility bar (`—` Minimize, `□` / `◱` Immersive Fullscreen toggle, `✕` Close) pinned across **every screen** (including active Ludo & Snakes matches), plus explicit `android:resizeableActivity="true"` for split-screen / freeform / desktop window resizing
 - **🤖 Computer (vs. AI)** — Offline solo mode (2–4P) with **Classic** and **Rush** pacing, token color picker, and theme selector
 - **👥 Pass N Play (2 to 6 Players)** — Local multiplayer with **Classic / Team Up / Quick** options, custom player names, and per-seat Human/Bot toggles
 - **🐍 Snakes & Ladders** — Unique numbered 10×10 board (`1–100` serpentine order) with jump badges (`↑` / `↓`), milestone frames (`25/50/75`), crown `100` tile, tapered S-curve snakes, layered ladders, 3 signature themes (**Classic 100**, **Jungle Rapids**, **Royal Palace**), smart token grouping, 2–4P, AI or local play, and Start/Stop controls
@@ -66,8 +66,8 @@
 2. **Upgrading from `v2.1` or earlier?** Because `v2.2` is the first release signed with a dedicated **25-year RSA-2048 release keystore** (instead of the Android debug key), **uninstall the older version once** before installing `v2.2`. All future releases (`v2.3+`) will upgrade in-place cleanly!
 3. Open the APK on your Android device (Android 7.0 / API 24 or higher), allow **"Install unknown apps"** if prompted, and tap **Install**.
 
-*(Package ID: `com.prudhviraj.prudhviludo` • Version `2.2` / `versionCode 5` • APK Signature Scheme v2 verified)*
-- **APK SHA-256:** `EF506A825457E2170B508F6E7DD920CA5B918B764F93B4DAAB52594BA1C7D7C9`
+*(Package ID: `com.prudhviraj.prudhviludo` • Version `2.2` / `versionCode 6` • APK Signature Scheme v2 verified)*
+- **APK SHA-256:** `6058D1895D51BE0B38289E6D3FEBD2FF7EE0B819DA804AC17C26D5B95BD27918`
 - **Signing Cert SHA-256:** `5934d42e04d1300ce8667d0a0370b258cfcfbc975a81af57fa3816dca4753956`
 
 ---
@@ -76,7 +76,7 @@
 
 - **New Royal App Icon** (closes [#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Layered vector adaptive icon, Android 13+ monochrome themed icon, and crisp regenerated `mdpi`–`xxxhdpi` WebP launcher icons.
 - **Refreshed Home Hub UI** (closes [#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Upgraded hero banner, glowing crown emblem medallion, high-contrast corner mode badges (`AI`, `2–6P`, `1–100`, `8-SLOT`), accent-rimmed economy pills, and elevated floating bottom nav dock — visually linted for contrast, touch targets, and font-scale safety.
-- **Top-Right Window Controls** (closes [#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Added compact **Minimize (`—`)**, **Fullscreen (`□` / `◱`)**, and **Close (`✕`)** controls inside `safeDrawingPadding()`, guarded against finishing/destroyed activities and OEM insets quirks.
+- **Top-Right Window Controls & Multi-Window Resize** (closes [#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Persistent **Minimize (`—`)**, **Fullscreen (`□` / `◱`)**, and **Close (`✕`)** controls shown on **every screen including live Ludo matches** (without duplicate top/bottom insets), plus explicit `android:resizeableActivity="true"` for split-screen and freeform resizing.
 - **Stability & Long-Term Hardening:**
   - Fixed `LudoMusicPlayer` sample-rate tracking so Bluetooth/headset route changes switching `44100 Hz → 22050 Hz` cleanly re-synthesize the loop at correct pitch and speed.
   - Tightened `AppPersistence.decodeSavedMatch()` to require exact expected token counts and unique `(color, id)` pairs so corrupted saves never produce invalid board states.

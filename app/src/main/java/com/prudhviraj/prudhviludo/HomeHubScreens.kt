@@ -222,41 +222,47 @@ fun PrudhviLudoAppRoot(
         ) {
             FloatingSparklesOverlay(phase = rainbowPhase, modifier = Modifier.fillMaxSize())
 
-            if (hub.currentScreen == AppScreen.MATCH) {
-                LudoKingScreen(
-                    viewModel = viewModel,
-                    embeddedInHub = true,
-                    boardSkin = skin,
-                    diceSkin = hub.equippedDiceSkin,
-                    tokenSkin = hub.equippedTokenSkin,
-                    pet = hub.equippedPet,
-                    onExitToHome = { viewModel.navigateTo(AppScreen.HOME) },
-                    onSaveGame = { viewModel.saveCurrentMatch() },
-                    modifier = Modifier.fillMaxSize(),
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding(),
+            ) {
+                // Persistent top utility bar with Minimize, Fullscreen/Restore, and Close controls on EVERY screen (including matches)
+                HubWindowControlBar(
+                    isFullscreen = isFullscreen,
+                    onMinimize = {
+                        runCatching {
+                            activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.moveTaskToBack(true)
+                        }
+                    },
+                    onToggleFullscreen = toggleFullscreen,
+                    onClose = {
+                        viewModel.pauseMusic()
+                        runCatching {
+                            activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.finishAffinity()
+                        }
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = 10.dp,
+                        vertical = if (hub.currentScreen == AppScreen.MATCH) 4.dp else 6.dp,
+                    ),
                 )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .safeDrawingPadding(),
-                ) {
-                    // Sleek top utility bar with Minimize, Fullscreen, and Close controls
-                    HubWindowControlBar(
-                        isFullscreen = isFullscreen,
-                        onMinimize = {
-                            runCatching {
-                                activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.moveTaskToBack(true)
-                            }
-                        },
-                        onToggleFullscreen = toggleFullscreen,
-                        onClose = {
-                            viewModel.pauseMusic()
-                            runCatching {
-                                activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.finishAffinity()
-                            }
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+
+                if (hub.currentScreen == AppScreen.MATCH) {
+                    LudoKingScreen(
+                        viewModel = viewModel,
+                        embeddedInHub = true,
+                        boardSkin = skin,
+                        diceSkin = hub.equippedDiceSkin,
+                        tokenSkin = hub.equippedTokenSkin,
+                        pet = hub.equippedPet,
+                        onExitToHome = { viewModel.navigateTo(AppScreen.HOME) },
+                        onSaveGame = { viewModel.saveCurrentMatch() },
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
                     )
+                } else {
 
                     // Persistent Top Bar on Hub tabs
                     if (showBottomBar) {
