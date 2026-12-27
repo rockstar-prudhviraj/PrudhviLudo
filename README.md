@@ -122,6 +122,12 @@ Or open the folder directly in **Android Studio** and click **Run**.
 
 ---
 
+## 🗺 Upcoming Updates (Roadmap)
+
+- **UI & App Icon Redesign** ([#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Refresh the overall app UI (Home Hub, mode cards, buttons, typography, spacing, and transitions) and create an attractive new launcher icon (matching adaptive icon on Android and `.ico`/`.png` on Windows).
+
+---
+
 ## 🔒 Privacy Policy
 
 **Prudhvi Ludo** is 100% offline with zero permissions and no data collection. Read the full [Privacy Policy](PRIVACY_POLICY.md).
