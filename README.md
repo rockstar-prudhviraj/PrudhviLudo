@@ -125,6 +125,7 @@ Or open the folder directly in **Android Studio** and click **Run**.
 ## 🗺 Upcoming Updates (Roadmap)
 
 - **UI & App Icon Redesign** ([#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Refresh the overall app UI (Home Hub, mode cards, buttons, typography, spacing, and transitions) and create an attractive new launcher icon (matching adaptive icon on Android and `.ico`/`.png` on Windows).
+- **Window Controls (Optional)** ([#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Investigate top-right **Minimize (`—`)**, **Fullscreen (`□`)**, and **Close (`✕`)** buttons for Android (especially tablets/foldables/desktop mode or as a Settings toggle), matching [Windows #1](https://github.com/rockstar-prudhviraj/PrudhviLudo-Windows/issues/1).
 
 ---
 
