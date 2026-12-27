@@ -62,12 +62,12 @@
 
 ## 📲 Download & Install (Signed Release)
 
-1. Download **[PrudhviLudo-v2.2.apk](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.2/PrudhviLudo-v2.2.apk)** (`1.71 MB` R8-optimized signed release APK) from the [Releases page](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/tag/v2.2).
+1. Download **[PrudhviLudo-v2.2.apk](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.2/PrudhviLudo-v2.2.apk)** (`1.37 MB` R8-optimized signed release APK) from the [Releases page](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/tag/v2.2).
 2. **Upgrading from `v2.1` or earlier?** Because `v2.2` is the first release signed with a dedicated **25-year RSA-2048 release keystore** (instead of the Android debug key), **uninstall the older version once** before installing `v2.2`. All future releases (`v2.3+`) will upgrade in-place cleanly!
 3. Open the APK on your Android device (Android 7.0 / API 24 or higher), allow **"Install unknown apps"** if prompted, and tap **Install**.
 
-*(Package ID: `com.prudhviraj.prudhviludo` • Version `2.2` / `versionCode 6` • APK Signature Scheme v2 verified)*
-- **APK SHA-256:** `6058D1895D51BE0B38289E6D3FEBD2FF7EE0B819DA804AC17C26D5B95BD27918`
+*(Package ID: `com.prudhviraj.prudhviludo` • Version `2.2` / `versionCode 7` • APK Signature Scheme v2 verified)*
+- **APK SHA-256:** `9C48F93C756362FB2AA5C22303F37653582846033BDF2F69B0689F17F6BD2AAD`
 - **Signing Cert SHA-256:** `5934d42e04d1300ce8667d0a0370b258cfcfbc975a81af57fa3816dca4753956`
 
 ---
@@ -78,9 +78,9 @@
 - **Refreshed Home Hub UI** (closes [#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Upgraded hero banner, glowing crown emblem medallion, high-contrast corner mode badges (`AI`, `2–6P`, `1–100`, `8-SLOT`), accent-rimmed economy pills, and elevated floating bottom nav dock — visually linted for contrast, touch targets, and font-scale safety.
 - **Top-Right Window Controls & Multi-Window Resize** (closes [#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Persistent **Minimize (`—`)**, **Fullscreen (`□` / `◱`)**, and **Close (`✕`)** controls shown on **every screen including live Ludo matches** (without duplicate top/bottom insets), plus explicit `android:resizeableActivity="true"` for split-screen and freeform resizing.
 - **Stability & Long-Term Hardening:**
+  - **Permanent Fix for Release Startup Crash ("keeps stopping"):** Replaced experimental AGP 9.5 `packageScope` R8 mode with full R8 optimization + `app/src/main/keepRules/custom-rules.keep` (`-dontrepackage` + enum & entry-point keep rules), fixing `IllegalAccessError` inside `androidx.startup.InitializationProvider` and **verified live on Android emulator** (`1.37 MB`, down from `1.71 MB`).
   - Fixed `LudoMusicPlayer` sample-rate tracking so Bluetooth/headset route changes switching `44100 Hz → 22050 Hz` cleanly re-synthesize the loop at correct pitch and speed.
   - Tightened `AppPersistence.decodeSavedMatch()` to require exact expected token counts and unique `(color, id)` pairs so corrupted saves never produce invalid board states.
-  - Verified R8-optimized **signed release build** (`1.71 MB`, down from `12.66 MB` debug), **`14/14` unit tests passing**, and **`0` Android Lint errors**.
 
 ---
 

@@ -1,0 +1,14 @@
+# Permanent R8 stability rules for Prudhvi Ludo (Android 7.0 - 17 / API 24-37)
+# Prevent R8 from repackaging classes into the unnamed root package (AGP 9.1+ default),
+# which caused ART IllegalAccessError against package-private kotlin.collections classes.
+-dontrepackage
+
+# Preserve enum reflection helpers used by persistence and Compose state.
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Preserve Activity and ViewModel entry points.
+-keep class com.prudhviraj.prudhviludo.MainActivity { *; }
+-keep class com.prudhviraj.prudhviludo.LudoViewModel { <init>(); }
