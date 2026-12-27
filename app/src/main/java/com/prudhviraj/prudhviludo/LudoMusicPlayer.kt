@@ -112,6 +112,7 @@ class LudoMusicPlayer {
         var activeTrack: AudioTrack? = null
         var activeSampleRate = PRIMARY_SAMPLE_RATE
         var samples: ShortArray? = null
+        var samplesSampleRate = 0
         var sampleOffset = 0
 
         try {
@@ -145,14 +146,18 @@ class LudoMusicPlayer {
                     activeTrack = created
                     activeSampleRate = chosenRate
                     currentTrack = created
-                    if (samples == null || chosenRate != PRIMARY_SAMPLE_RATE) {
+                    if (samples == null || samplesSampleRate != chosenRate) {
                         samples = synthesizeLoop(chosenRate)
+                        samplesSampleRate = chosenRate
                         sampleOffset = 0
                     }
                 }
 
                 val track = activeTrack
-                val loopSamples = samples ?: synthesizeLoop(activeSampleRate).also { samples = it }
+                val loopSamples = samples ?: synthesizeLoop(activeSampleRate).also {
+                    samples = it
+                    samplesSampleRate = activeSampleRate
+                }
                 if (loopSamples.isEmpty()) return
 
                 // Re-check state right before writing/playing.

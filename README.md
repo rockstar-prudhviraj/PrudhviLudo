@@ -1,28 +1,30 @@
 <div align="center">
 
+<img src="docs/app-icon-v2.2.png" alt="Prudhvi Ludo v2.2 App Icon" width="128" />
+
 # 👑 Prudhvi Ludo
 
-**A vibrant, 100% offline Android Ludo & board-game hub built in Kotlin & Jetpack Compose — featuring Computer (vs. AI), 2–6P Pass N Play, Snakes & Ladders, 8-slot offline Tournaments, customization (themes, dice, tokens, pets), Spin Wheel, Daily Quests, Season Pass, 15 languages, and hardened production reliability.**
+**A vibrant, 100% offline Android Ludo & board-game hub built in Kotlin & Jetpack Compose — featuring Computer (vs. AI), 2–6P Pass N Play, Snakes & Ladders, 8-slot offline Tournaments, customization (themes, dice, tokens, pets), Spin Wheel, Daily Quests, Season Pass, 15 languages, top-right window controls, and R8-optimized signed releases.**
 
 [![Latest Release](https://img.shields.io/github/v/release/rockstar-prudhviraj/PrudhviLudo?style=for-the-badge&color=FFD54F&labelColor=0A2463&logo=android)](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/latest)
-[![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%2B)-00E676?style=for-the-badge&labelColor=0A2463&logo=android)](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.1/PrudhviLudo-v2.1.apk)
+[![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%2B)-00E676?style=for-the-badge&labelColor=0A2463&logo=android)](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.2/PrudhviLudo-v2.2.apk)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2-AA00FF?style=for-the-badge&labelColor=0A2463&logo=kotlin)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-2979FF?style=for-the-badge&labelColor=0A2463&logo=jetpackcompose)](https://developer.android.com/compose)
 [![Stars](https://img.shields.io/github/stars/rockstar-prudhviraj/PrudhviLudo?style=for-the-badge&color=FF4081&labelColor=0A2463)](https://github.com/rockstar-prudhviraj/PrudhviLudo/stargazers)
 
 <br/>
 
-<a href="https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.1/PrudhviLudo-v2.1.apk">
-  <img src="https://img.shields.io/badge/⬇%20DOWNLOAD%20APK-v2.1-FF1744?style=for-the-badge" alt="Download APK"/>
+<a href="https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.2/PrudhviLudo-v2.2.apk">
+  <img src="https://img.shields.io/badge/⬇%20DOWNLOAD%20SIGNED%20APK-v2.2%20(1.7%20MB)-FF1744?style=for-the-badge" alt="Download Signed APK v2.2"/>
 </a>
 
 <br/><br/>
 
-<img src="docs/preview-v2.0.png" alt="Prudhvi Ludo Home Hub Preview" width="320" />
+<img src="docs/home-hub-v2.2.png" alt="Prudhvi Ludo v2.2 Home Hub" width="320" />
 
 <br/><br/>
 
-<img src="docs/snakes-v2.1.png" alt="Snakes & Ladders v2.1 — Classic 100, Jungle Rapids & Royal Palace" width="760" />
+<img src="docs/snakes-v2.1.png" alt="Snakes & Ladders — Classic 100, Jungle Rapids & Royal Palace" width="760" />
 
 </div>
 
@@ -30,17 +32,17 @@
 
 ## ✨ Features
 
+- **👑 Royal `v2.2` Redesign & New Adaptive Icon** — Crisp layered launcher emblem (adaptive vectors + monochrome Android 13+ themed icon + regenerated `mdpi`–`xxxhdpi` WebP icons) and refreshed Home Hub with glowing crown medallion, high-contrast mode badge pills (`AI`, `2–6P`, `1–100`, `8-SLOT`), upgraded economy pills, and floating bottom navigation dock
+- **🪟 Top-Right Window Controls** — Compact royal utility bar (`—` Minimize, `□` / `◱` Immersive Fullscreen toggle, `✕` Close) safely guarded for phones, tablets, foldables, and desktop windowing modes
 - **🤖 Computer (vs. AI)** — Offline solo mode (2–4P) with **Classic** and **Rush** pacing, token color picker, and theme selector
 - **👥 Pass N Play (2 to 6 Players)** — Local multiplayer with **Classic / Team Up / Quick** options, custom player names, and per-seat Human/Bot toggles
-- **🐍 Snakes & Ladders (Redesigned in v2.1)** — Unique numbered 10×10 board (`1–100` serpentine order) with jump badges (`↑` / `↓`), milestone frames (`25/50/75`), crown `100` tile, tapered S-curve snakes, layered ladders, 3 signature themes (**Classic 100**, **Jungle Rapids**, **Royal Palace**), smart token grouping, 2–4P, AI or local play, and Start/Stop controls
+- **🐍 Snakes & Ladders** — Unique numbered 10×10 board (`1–100` serpentine order) with jump badges (`↑` / `↓`), milestone frames (`25/50/75`), crown `100` tile, tapered S-curve snakes, layered ladders, 3 signature themes (**Classic 100**, **Jungle Rapids**, **Royal Palace**), smart token grouping, 2–4P, AI or local play, and Start/Stop controls
 - **🏆 Offline 8-Slot Tournaments** — Quarterfinal → Semifinal → Grand Final knockout bracket against bots (play live or simulate)
 - **🎒 Inventory & Collection** — 7 Board Themes (Classic, Nature, Egypt, Disco, Candy, Pinball, Taj Mahal), 6 Dice Skins, 5 Token Designs, and 6 Companion Pets
 - **🛍 Store & Events (Offline)** — Coins & Diamonds economy, daily free chest, Featured Bundles, Daily Lucky Spin Wheel, Daily Quests, and Monthly Season Pass
 - **≡ In-Match Menu & Save/Resume** — Sound, Music, Vibration/haptics toggles, Save Game & Resume from Home, Restart, Exit confirmation, and Quick Rules (`i`)
 - **🌐 Global Settings & 15 Languages** — Localized hub labels across English, Hindi, Telugu, Tamil, Bengali, Marathi, Gujarati, Kannada, Malayalam, Arabic, French, German, Spanish, Italian, and Indonesian
-- **▶ Start & ■ Stop Controls** — Start, pause/resume, or restart games cleanly right from the dice dock
-- **📖 Interactive Startup Tutorial** — 5-step guided rules walkthrough shown on every app startup (and reopenable anytime via **? Tutorial**)
-- **🎵 Hardened Zero-Asset Audio** — Bounded SFX executor (`AudioTrack` state & min-buffer guarded) + seamless looping background music that auto-pauses when backgrounded
+- **🎵 Hardened Zero-Asset Audio** — Bounded SFX executor (`AudioTrack` state & min-buffer guarded) + seamless looping background music with safe sample-rate re-synthesis (`22050 ↔ 44100 Hz`) that auto-pauses when backgrounded
 - **⚡ 100% Offline & Zero Permissions** — No ads, no accounts, no chat, no internet required — works on **Android 7.0+ (API 24+)**
 
 ---
@@ -58,13 +60,27 @@
 
 ---
 
-## 📲 Download & Install
+## 📲 Download & Install (Signed Release)
 
-1. Download **[PrudhviLudo-v2.1.apk](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.1/PrudhviLudo-v2.1.apk)** from the [Releases page](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/tag/v2.1).
-2. Open the APK on your Android phone (Android 7.0 / API 24 or higher).
-3. Allow **"Install unknown apps"** if prompted, then tap **Install**.
+1. Download **[PrudhviLudo-v2.2.apk](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/download/v2.2/PrudhviLudo-v2.2.apk)** (`1.71 MB` R8-optimized signed release APK) from the [Releases page](https://github.com/rockstar-prudhviraj/PrudhviLudo/releases/tag/v2.2).
+2. **Upgrading from `v2.1` or earlier?** Because `v2.2` is the first release signed with a dedicated **25-year RSA-2048 release keystore** (instead of the Android debug key), **uninstall the older version once** before installing `v2.2`. All future releases (`v2.3+`) will upgrade in-place cleanly!
+3. Open the APK on your Android device (Android 7.0 / API 24 or higher), allow **"Install unknown apps"** if prompted, and tap **Install**.
 
-*(Package ID: `com.prudhviraj.prudhviludo`, Version `2.1` / build `4`.)*
+*(Package ID: `com.prudhviraj.prudhviludo` • Version `2.2` / `versionCode 5` • APK Signature Scheme v2 verified)*
+- **APK SHA-256:** `EF506A825457E2170B508F6E7DD920CA5B918B764F93B4DAAB52594BA1C7D7C9`
+- **Signing Cert SHA-256:** `5934d42e04d1300ce8667d0a0370b258cfcfbc975a81af57fa3816dca4753956`
+
+---
+
+## ✅ What's New in v2.2 (Stable Release)
+
+- **New Royal App Icon** (closes [#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Layered vector adaptive icon, Android 13+ monochrome themed icon, and crisp regenerated `mdpi`–`xxxhdpi` WebP launcher icons.
+- **Refreshed Home Hub UI** (closes [#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Upgraded hero banner, glowing crown emblem medallion, high-contrast corner mode badges (`AI`, `2–6P`, `1–100`, `8-SLOT`), accent-rimmed economy pills, and elevated floating bottom nav dock — visually linted for contrast, touch targets, and font-scale safety.
+- **Top-Right Window Controls** (closes [#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Added compact **Minimize (`—`)**, **Fullscreen (`□` / `◱`)**, and **Close (`✕`)** controls inside `safeDrawingPadding()`, guarded against finishing/destroyed activities and OEM insets quirks.
+- **Stability & Long-Term Hardening:**
+  - Fixed `LudoMusicPlayer` sample-rate tracking so Bluetooth/headset route changes switching `44100 Hz → 22050 Hz` cleanly re-synthesize the loop at correct pitch and speed.
+  - Tightened `AppPersistence.decodeSavedMatch()` to require exact expected token counts and unique `(color, id)` pairs so corrupted saves never produce invalid board states.
+  - Verified R8-optimized **signed release build** (`1.71 MB`, down from `12.66 MB` debug), **`14/14` unit tests passing**, and **`0` Android Lint errors**.
 
 ---
 
@@ -74,22 +90,7 @@
 - **UI:** Jetpack Compose + Material 3 + custom `Canvas` board, 3D dice, particles & rainbow shaders
 - **State:** `ViewModel` + `StateFlow` + Coroutines
 - **Audio:** Pure PCM synthesis with Android `AudioTrack` (`LudoSoundManager` & `LudoMusicPlayer`)
-- **Build:** Gradle (Kotlin DSL), `minSdk 24`, `compileSdk 37`, `applicationId "com.prudhviraj.prudhviludo"`
-
-### Key Files
-- `HomeHubScreens.kt` — Top economy bar, Home 2×2 mode grid, bottom nav, and mode setup dialogs
-- `InventoryAndStoreScreens.kt` — Collection tabs (themes/dice/tokens/pets), Store, Spin Wheel, Quests, and Season Pass
-- `CompanionModeScreens.kt` — Snakes & Ladders 10×10 board and 8-slot offline Tournament bracket
-- `SettingsAndRulesDialogs.kt` — Global Settings, 15-language picker, In-Match Menu, Exit confirmation, Quick Rules
-- `AppModels.kt` & `AppPersistence.kt` — Hub models, localized labels, validated local `SharedPreferences` + JSON storage
-- `LudoKingScreen.kt` — Royal blue & animated rainbow UI, 15×15 board `Canvas`, rename/avatar dialog, burst FX
-- `LudoViewModel.kt` — Turn loop, bonus-roll stacking, capture rules, smart bot scheduling, economy & audio lifecycle
-- `LudoModels.kt` — Rule constants, player names/avatars, capture tracking, `LudoUiState`
-- `BoardGeometry.kt` — 52-cell track geometry, 10 safe squares, yard & finished token positioning
-- `LudoBotAi.kt` — Heuristic AI scoring (unlock, finish, home path, capture, safe squares, escape threat)
-- `SeasonalThemeEngine.kt` — Date-based season & festival theme resolver (API 24+ compatible)
-- `LudoSoundManager.kt` & `LudoMusicPlayer.kt` — Bounded, crash-safe synthesized SFX and looping background music
-- `LudoRulesTest.kt` — Unit tests covering rules, board geometry, AI, Snakes layouts, bracket, languages, skins & themes
+- **Build:** Gradle (Kotlin DSL), `minSdk 24`, `compileSdk 37`, R8-optimized release signing (`keystore.properties`, git-ignored)
 
 ---
 
@@ -101,31 +102,18 @@ cd PrudhviLudo
 ./gradlew :app:assembleDebug
 ```
 
-For a signed Google Play release bundle (`.aab`), copy `keystore.properties.example` to `keystore.properties` (git-ignored), fill in your private upload keystore details, and run:
+For a signed release APK or Google Play bundle (`.aab`), copy `keystore.properties.example` to `keystore.properties` (git-ignored), fill in your private keystore details, and run:
 
 ```bash
+./gradlew :app:assembleRelease
 ./gradlew :app:bundleRelease
 ```
 
-Or open the folder directly in **Android Studio** and click **Run**.
-
 ---
 
-## ✅ What's New in v2.1
+## 💻 Looking for Windows?
 
-- **Snakes & Ladders Redesign** (closes [#2](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/2)):
-  - Crisp serpentine square numbers **`1–100`** on every cell with readable pill backings on busy squares
-  - Jump tags (`↑84`, `↓78`) on ladder bases and snake heads, turn chevrons, Start `1` arrow, milestone borders (`25`, `50`, `75`), and Crown `100` starburst tile
-  - 3 signature board themes: **Classic 100** (Ivory & Royal Gold), **Jungle Rapids** (Emerald Mist & Bamboo), and **Royal Palace** (Marble & Sapphire)
-  - Tapered S-curve snakes with shadows, dorsal patterns, forked tongues & eyes; layered length-scaled ladders with rivets
-  - Smart symmetric non-overlapping token grouping, accessibility contrast & button-height polish, and hardened state guards (`14/14` unit tests, `0` lint issues)
-
----
-
-## 🗺 Upcoming Updates (Roadmap)
-
-- **UI & App Icon Redesign** ([#3](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/3)): Refresh the overall app UI (Home Hub, mode cards, buttons, typography, spacing, and transitions) and create an attractive new launcher icon (matching adaptive icon on Android and `.ico`/`.png` on Windows).
-- **Window Controls (Optional)** ([#4](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues/4)): Investigate top-right **Minimize (`—`)**, **Fullscreen (`□`)**, and **Close (`✕`)** buttons for Android (especially tablets/foldables/desktop mode or as a Settings toggle), matching [Windows #1](https://github.com/rockstar-prudhviraj/PrudhviLudo-Windows/issues/1).
+Check out the companion desktop repository: **[rockstar-prudhviraj/PrudhviLudo-Windows](https://github.com/rockstar-prudhviraj/PrudhviLudo-Windows)** (`v2.2` portable `.exe` with matching new icon, refreshed UI, and custom top-right window controls).
 
 ---
 
@@ -137,6 +125,6 @@ Or open the folder directly in **Android Studio** and click **Run**.
 
 ## ⭐ Support & Feedback
 
-Enjoyed **Prudhvi Ludo**? Drop a **⭐ Star** on the repo or open an **[Issue](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues)** with ideas for new rules, themes, or sounds!
+Enjoyed **Prudhvi Ludo**? Drop a **⭐ Star** on the repo or open an **[Issue](https://github.com/rockstar-prudhviraj/PrudhviLudo/issues)** with ideas for future updates!
 
 Made by [@rockstar-prudhviraj](https://github.com/rockstar-prudhviraj)

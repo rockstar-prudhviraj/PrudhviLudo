@@ -1,5 +1,8 @@
 package com.prudhviraj.prudhviludo
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -25,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,16 +62,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
 @Composable
 fun PrudhviLudoAppRoot(
@@ -166,6 +182,29 @@ fun PrudhviLudoAppRoot(
     var showComputerSetup by remember { mutableStateOf(false) }
     var showPassPlaySetup by remember { mutableStateOf(false) }
     var showSnakesSetup by remember { mutableStateOf(false) }
+    var isFullscreen by remember { mutableStateOf(false) }
+
+    val activity = remember(context) { context.findActivity() }
+    val toggleFullscreen = remember(activity, isFullscreen) {
+        {
+            runCatching {
+                val window = activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.window
+                if (window != null) {
+                    val controller = WindowCompat.getInsetsController(window, window.decorView)
+                    controller.systemBarsBehavior =
+                        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    if (isFullscreen) {
+                        controller.show(WindowInsetsCompat.Type.systemBars())
+                        isFullscreen = false
+                    } else {
+                        controller.hide(WindowInsetsCompat.Type.systemBars())
+                        isFullscreen = true
+                    }
+                }
+            }
+            Unit
+        }
+    }
 
     val showBottomBar = hub.currentScreen == AppScreen.HOME ||
         hub.currentScreen == AppScreen.INVENTORY ||
@@ -179,7 +218,7 @@ fun PrudhviLudoAppRoot(
                 .padding(5.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(bgBrush)
-                .border(1.5.dp, RoyalGold.copy(alpha = 0.7f), RoundedCornerShape(22.dp)),
+                .border(1.5.dp, RoyalGold.copy(alpha = 0.72f), RoundedCornerShape(22.dp)),
         ) {
             FloatingSparklesOverlay(phase = rainbowPhase, modifier = Modifier.fillMaxSize())
 
@@ -201,6 +240,24 @@ fun PrudhviLudoAppRoot(
                         .fillMaxSize()
                         .safeDrawingPadding(),
                 ) {
+                    // Sleek top utility bar with Minimize, Fullscreen, and Close controls
+                    HubWindowControlBar(
+                        isFullscreen = isFullscreen,
+                        onMinimize = {
+                            runCatching {
+                                activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.moveTaskToBack(true)
+                            }
+                        },
+                        onToggleFullscreen = toggleFullscreen,
+                        onClose = {
+                            viewModel.pauseMusic()
+                            runCatching {
+                                activity?.takeIf { !it.isFinishing && !it.isDestroyed }?.finishAffinity()
+                            }
+                        },
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+
                     // Persistent Top Bar on Hub tabs
                     if (showBottomBar) {
                         TopEconomyBar(
@@ -210,7 +267,7 @@ fun PrudhviLudoAppRoot(
                             onAddDiamonds = { viewModel.navigateTo(AppScreen.STORE, storeSection = StoreSection.DIAMONDS) },
                             onOpenStore = { viewModel.navigateTo(AppScreen.STORE, storeSection = StoreSection.FEATURED) },
                             onOpenSettings = { viewModel.setShowGlobalSettings(true) },
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
 
@@ -387,6 +444,122 @@ fun PrudhviLudoAppRoot(
 }
 
 @Composable
+internal fun HubWindowControlBar(
+    isFullscreen: Boolean,
+    onMinimize: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF061333).copy(alpha = 0.88f))
+            .border(1.dp, RoyalGold.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+            .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF4ADE80)),
+            )
+            Text(
+                text = "PRUDHVI LUDO",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 0.8.sp,
+                color = Color.White.copy(alpha = 0.92f),
+                maxLines = 1,
+            )
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(RoyalGold.copy(alpha = 0.2f))
+                    .border(0.8.dp, RoyalGold.copy(alpha = 0.65f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = "v2.2",
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = RoyalGold,
+                    maxLines = 1,
+                )
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            WindowControlButton(
+                symbol = "—",
+                contentDescription = "Minimize app",
+                containerColor = Color(0xFF1E3A8A).copy(alpha = 0.55f),
+                borderColor = Color(0xFF93C5FD).copy(alpha = 0.45f),
+                contentColor = Color.White,
+                onClick = onMinimize,
+            )
+            WindowControlButton(
+                symbol = if (isFullscreen) "◱" else "□",
+                contentDescription = if (isFullscreen) "Exit fullscreen" else "Enter fullscreen",
+                containerColor = Color(0xFF1E3A8A).copy(alpha = 0.55f),
+                borderColor = RoyalGold.copy(alpha = 0.55f),
+                contentColor = RoyalGold,
+                onClick = onToggleFullscreen,
+            )
+            WindowControlButton(
+                symbol = "✕",
+                contentDescription = "Close app",
+                containerColor = Color(0xFF991B1B).copy(alpha = 0.65f),
+                borderColor = Color(0xFFFCA5A5).copy(alpha = 0.55f),
+                contentColor = Color(0xFFFFF1F2),
+                onClick = onClose,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WindowControlButton(
+    symbol: String,
+    contentDescription: String,
+    containerColor: Color,
+    borderColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(9.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = Modifier
+            .size(width = 36.dp, height = 30.dp)
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = symbol,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = contentColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun TopEconomyBar(
     coins: Int,
     diamonds: Int,
@@ -401,28 +574,46 @@ private fun TopEconomyBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        CurrencyPill(icon = "🪙", value = coins, onClick = onAddCoins, modifier = Modifier.weight(1f))
-        CurrencyPill(icon = "💎", value = diamonds, onClick = onAddDiamonds, modifier = Modifier.weight(1f))
+        CurrencyPill(
+            icon = "🪙",
+            value = coins,
+            accent = Color(0xFFFACC15),
+            onClick = onAddCoins,
+            modifier = Modifier.weight(1f),
+        )
+        CurrencyPill(
+            icon = "💎",
+            value = diamonds,
+            accent = Color(0xFF38BDF8),
+            onClick = onAddDiamonds,
+            modifier = Modifier.weight(1f),
+        )
         Surface(
             onClick = onOpenStore,
-            shape = RoundedCornerShape(10.dp),
-            color = Color(0xFF0A1D4E).copy(alpha = 0.92f),
-            border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.7f)),
-            modifier = Modifier.size(38.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = Color(0xFF0A1D4E).copy(alpha = 0.94f),
+            border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.72f)),
+            shadowElevation = 4.dp,
+            modifier = Modifier
+                .size(44.dp)
+                .semantics { contentDescription = "Open Store" },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text("🛒", fontSize = 17.sp)
+                Text("🛒", fontSize = 18.sp)
             }
         }
         Surface(
             onClick = onOpenSettings,
-            shape = RoundedCornerShape(10.dp),
-            color = Color(0xFF0A1D4E).copy(alpha = 0.92f),
-            border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.7f)),
-            modifier = Modifier.size(38.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = Color(0xFF0A1D4E).copy(alpha = 0.94f),
+            border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.72f)),
+            shadowElevation = 4.dp,
+            modifier = Modifier
+                .size(44.dp)
+                .semantics { contentDescription = "Open Settings" },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text("⚙", fontSize = 18.sp, color = RoyalGold)
+                Text("⚙", fontSize = 19.sp, color = RoyalGold)
             }
         }
     }
@@ -432,23 +623,28 @@ private fun TopEconomyBar(
 private fun CurrencyPill(
     icon: String,
     value: Int,
+    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFF0A1D4E).copy(alpha = 0.92f),
-        border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.65f)),
-        modifier = modifier.height(38.dp),
+        color = Color(0xFF0A1D4E).copy(alpha = 0.94f),
+        border = BorderStroke(1.2.dp, accent.copy(alpha = 0.65f)),
+        shadowElevation = 4.dp,
+        modifier = modifier.height(40.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(icon, fontSize = 14.sp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(icon, fontSize = 15.sp)
                 Text(
                     text = value.toString(),
                     fontSize = 13.sp,
@@ -460,18 +656,19 @@ private fun CurrencyPill(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(21.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF00C853)),
+                    .background(Brush.verticalGradient(listOf(Color(0xFF4ADE80), Color(0xFF16A34A))))
+                    .border(1.dp, Color(0xFFDCFCE7).copy(alpha = 0.7f), CircleShape),
             ) {
-                Text("+", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF052E16))
+                Text("+", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF052E16))
             }
         }
     }
 }
 
 @Composable
-private fun HomeGridScreen(
+internal fun HomeGridScreen(
     hub: AppHubState,
     labels: LocalizedLabels,
     boardTheme: BoardTheme,
@@ -486,15 +683,19 @@ private fun HomeGridScreen(
     onOpenTutorial: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Royal Hero Banner
+        // Refreshed Royal Hero Banner
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(rainbowBrush)
                 .padding(2.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF0A2463), Color(0xFF1A3A8A), Color(0xFF081A45))))
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color(0xFF0B1E5C), Color(0xFF281F6D), Color(0xFF0B2E73))
+                    )
+                )
                 .padding(14.dp),
         ) {
             Row(
@@ -504,27 +705,65 @@ private fun HomeGridScreen(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    CrownIcon(
-                        primaryColor = RoyalGold,
-                        outlineColor = DeepGold,
-                        modifier = Modifier.size(42.dp),
-                    )
-                    Column {
+                    // Glowing Crown Emblem Medallion
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(RoyalGold.copy(alpha = 0.34f), Color(0xFF172554))
+                                )
+                            )
+                            .border(1.6.dp, RoyalGold.copy(alpha = 0.85f), RoundedCornerShape(16.dp)),
+                    ) {
+                        CrownIcon(
+                            primaryColor = RoyalGold,
+                            outlineColor = DeepGold,
+                            modifier = Modifier.size(36.dp),
+                        )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = "PRUDHVI LUDO",
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            letterSpacing = 1.sp,
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.1.sp,
                             color = RoyalGold,
+                            maxLines = 1,
                         )
-                        Text(
-                            text = "Offline Edition • ${boardTheme.name}",
-                            fontSize = 11.sp,
-                            color = Color.White.copy(alpha = 0.85f),
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Color(0xFF16A34A).copy(alpha = 0.25f))
+                                    .border(0.8.dp, Color(0xFF4ADE80).copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = "100% OFFLINE",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF86EFAC),
+                                    maxLines = 1,
+                                )
+                            }
+                            Text(
+                                text = boardTheme.name,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White.copy(alpha = 0.88f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
                 if (hub.equippedPet != PetCompanion.NONE) {
@@ -532,14 +771,20 @@ private fun HomeGridScreen(
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(46.dp)
                                 .clip(CircleShape)
-                                .background(RoyalGold.copy(alpha = 0.18f))
+                                .background(RoyalGold.copy(alpha = 0.2f))
                                 .border(2.dp, RoyalGold, CircleShape),
                         ) {
                             Text(hub.equippedPet.emoji, fontSize = 22.sp)
                         }
-                        Text(hub.equippedPet.label, fontSize = 9.sp, color = RoyalGold, fontWeight = FontWeight.Bold)
+                        Text(
+                            hub.equippedPet.label,
+                            fontSize = 9.sp,
+                            color = RoyalGold,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -550,9 +795,13 @@ private fun HomeGridScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF004D40).copy(alpha = 0.92f))
-                    .border(1.5.dp, Color(0xFF00E676), RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF064E3B).copy(alpha = 0.95f), Color(0xFF065F46).copy(alpha = 0.9f))
+                        )
+                    )
+                    .border(1.5.dp, Color(0xFF34D399), RoundedCornerShape(16.dp))
                     .padding(12.dp),
             ) {
                 Row(
@@ -561,16 +810,30 @@ private fun HomeGridScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("💾 Saved Match Ready", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF00E676))
-                        Text(saved.matchModeLabel, fontSize = 11.sp, color = Color.White.copy(alpha = 0.85f))
+                        Text(
+                            "💾 Saved Match Ready",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF6EE7B7),
+                        )
+                        Text(
+                            saved.matchModeLabel,
+                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.88f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = onDeleteSaved) {
-                            Text("Clear", fontSize = 11.sp, color = Color.White.copy(alpha = 0.75f))
+                            Text("Clear", fontSize = 11.sp, color = Color.White.copy(alpha = 0.82f))
                         }
                         Button(
                             onClick = onResumeSaved,
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676), contentColor = Color(0xFF052E16)),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF34D399),
+                                contentColor = Color(0xFF022C22),
+                            ),
                         ) {
                             Text("Resume", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -579,25 +842,27 @@ private fun HomeGridScreen(
             }
         }
 
-        // 2x2 Central Game Mode Cards
+        // 2x2 Central Game Mode Cards with corner pill badges
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             GameModeCard(
                 emoji = "🤖",
+                badge = "AI",
                 title = labels.computer,
                 subtitle = "Solo vs AI • 2–4P\nClassic / Rush",
-                accent = Color(0xFF2979FF),
+                accent = Color(0xFF38BDF8),
                 rainbowBrush = rainbowBrush,
                 onClick = onOpenComputer,
                 modifier = Modifier.weight(1f),
             )
             GameModeCard(
                 emoji = "👥",
+                badge = "2–6P",
                 title = labels.passAndPlay,
-                subtitle = "Local 2–6 Players\nClassic / Team / Quick",
-                accent = Color(0xFF00E676),
+                subtitle = "Local Multiplayer\nClassic / Team / Quick",
+                accent = Color(0xFF34D399),
                 rainbowBrush = rainbowBrush,
                 onClick = onOpenPassAndPlay,
                 modifier = Modifier.weight(1f),
@@ -609,18 +874,20 @@ private fun HomeGridScreen(
         ) {
             GameModeCard(
                 emoji = "🐍",
+                badge = "1–100",
                 title = labels.snakesAndLadders,
-                subtitle = "3 Board Layouts\n2–4P • AI or Local",
-                accent = Color(0xFFFF9100),
+                subtitle = "3 Board Themes\n2–4P • AI or Local",
+                accent = Color(0xFFFB923C),
                 rainbowBrush = rainbowBrush,
                 onClick = onOpenSnakes,
                 modifier = Modifier.weight(1f),
             )
             GameModeCard(
                 emoji = "🏆",
+                badge = "8-SLOT",
                 title = labels.tournaments,
-                subtitle = "8-Slot Knockout\nOffline Bot Bracket",
-                accent = Color(0xFFAA00FF),
+                subtitle = "Knockout Cup\nOffline Bot Bracket",
+                accent = Color(0xFFC084FC),
                 rainbowBrush = rainbowBrush,
                 onClick = onOpenTournament,
                 modifier = Modifier.weight(1f),
@@ -635,9 +902,13 @@ private fun HomeGridScreen(
             val spinReady = hub.lastSpinDay != AppPersistence.todayKey()
             Surface(
                 onClick = onOpenSpin,
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0A1D4E).copy(alpha = 0.92f),
-                border = BorderStroke(1.2.dp, if (spinReady) RoyalGold else Color.White.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF0A1D4E).copy(alpha = 0.94f),
+                border = BorderStroke(
+                    1.3.dp,
+                    if (spinReady) RoyalGold else Color.White.copy(alpha = 0.25f),
+                ),
+                shadowElevation = 4.dp,
                 modifier = Modifier.weight(1f),
             ) {
                 Row(
@@ -645,18 +916,40 @@ private fun HomeGridScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("🎡", fontSize = 22.sp)
-                    Column {
-                        Text("Spin Wheel", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        Text(if (spinReady) "Free spin!" else "Used today", fontSize = 10.sp, color = RoyalGold)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(RoyalGold.copy(alpha = if (spinReady) 0.24f else 0.1f))
+                            .border(1.dp, RoyalGold.copy(alpha = 0.65f), CircleShape),
+                    ) {
+                        Text("🎡", fontSize = 18.sp)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Spin Wheel",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1,
+                        )
+                        Text(
+                            if (spinReady) "FREE spin ready!" else "Come back tomorrow",
+                            fontSize = 10.sp,
+                            color = if (spinReady) RoyalGold else Color.White.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
             Surface(
                 onClick = onOpenTutorial,
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0A1D4E).copy(alpha = 0.92f),
-                border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.55f)),
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF0A1D4E).copy(alpha = 0.94f),
+                border = BorderStroke(1.3.dp, Color(0xFF60A5FA).copy(alpha = 0.6f)),
+                shadowElevation = 4.dp,
                 modifier = Modifier.weight(1f),
             ) {
                 Row(
@@ -664,10 +957,31 @@ private fun HomeGridScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("📖", fontSize = 22.sp)
-                    Column {
-                        Text("Tutorial", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        Text("House rules", fontSize = 10.sp, color = RoyalGold)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF3B82F6).copy(alpha = 0.22f))
+                            .border(1.dp, Color(0xFF93C5FD).copy(alpha = 0.65f), CircleShape),
+                    ) {
+                        Text("📖", fontSize = 18.sp)
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Tutorial",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1,
+                        )
+                        Text(
+                            "House rules & tips",
+                            fontSize = 10.sp,
+                            color = Color(0xFF93C5FD),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }
@@ -678,6 +992,7 @@ private fun HomeGridScreen(
 @Composable
 private fun GameModeCard(
     emoji: String,
+    badge: String,
     title: String,
     subtitle: String,
     accent: Color,
@@ -685,75 +1000,119 @@ private fun GameModeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    Column(
         modifier = modifier
-            .height(152.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .heightIn(min = 166.dp)
+            .clip(RoundedCornerShape(20.dp))
             .background(rainbowBrush)
-            .padding(2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(1.8.dp)
+            .clip(RoundedCornerShape(18.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(accent.copy(alpha = 0.35f), Color(0xFF0A1D4E))
+                    listOf(accent.copy(alpha = 0.34f), Color(0xFF0B1C4B), Color(0xFF071436))
                 )
             )
             .clickable(onClick = onClick)
-            .padding(12.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.CenterHorizontally,
+        // High-contrast top-right badge row inside normal flow (zero clipping!)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
         ) {
             Box(
-                contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(54.dp)
-                    .clip(CircleShape)
-                    .background(accent.copy(alpha = 0.25f))
-                    .border(2.dp, accent, CircleShape),
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(Color(0xFF061333).copy(alpha = 0.92f))
+                    .border(1.dp, accent.copy(alpha = 0.85f), RoundedCornerShape(7.dp))
+                    .padding(horizontal = 7.dp, vertical = 2.dp),
             ) {
-                Text(emoji, fontSize = 28.sp)
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = title,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = RoyalGold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = subtitle,
+                    text = badge,
                     fontSize = 10.sp,
-                    lineHeight = 14.sp,
-                    color = Color.White.copy(alpha = 0.86f),
-                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1,
                 )
             }
         }
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(accent.copy(alpha = 0.36f), Color(0xFF08163A))
+                    )
+                )
+                .border(2.dp, accent.copy(alpha = 0.92f), CircleShape),
+        ) {
+            Text(emoji, fontSize = 27.sp)
+        }
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = title,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = RoyalGold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+                color = Color.White.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
+        }
+
+        // Subtle bottom accent bar
+        Box(
+            modifier = Modifier
+                .width(34.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(accent.copy(alpha = 0.82f)),
+        )
     }
 }
 
 @Composable
-private fun BottomNavigationBar(
+internal fun BottomNavigationBar(
     currentScreen: AppScreen,
     labels: LocalizedLabels,
     onSelect: (AppScreen) -> Unit,
 ) {
-    Row(
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = Color(0xFF07163B).copy(alpha = 0.96f),
+        border = BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.35f)),
+        shadowElevation = 10.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF07163B).copy(alpha = 0.96f))
-            .border(1.dp, RoyalGold.copy(alpha = 0.25f))
-            .padding(vertical = 8.dp, horizontal = 8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+            .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
-        BottomNavItem("🏠", labels.home, currentScreen == AppScreen.HOME, Modifier.weight(1f)) { onSelect(AppScreen.HOME) }
-        BottomNavItem("🎒", labels.inventory, currentScreen == AppScreen.INVENTORY, Modifier.weight(1f)) { onSelect(AppScreen.INVENTORY) }
-        BottomNavItem("🛍", labels.store, currentScreen == AppScreen.STORE, Modifier.weight(1f)) { onSelect(AppScreen.STORE) }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp, horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            BottomNavItem("🏠", labels.home, currentScreen == AppScreen.HOME, Modifier.weight(1f)) { onSelect(AppScreen.HOME) }
+            BottomNavItem("🎒", labels.inventory, currentScreen == AppScreen.INVENTORY, Modifier.weight(1f)) { onSelect(AppScreen.INVENTORY) }
+            BottomNavItem("🛍", labels.store, currentScreen == AppScreen.STORE, Modifier.weight(1f)) { onSelect(AppScreen.STORE) }
+        }
     }
 }
 
@@ -767,21 +1126,33 @@ private fun BottomNavItem(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) RoyalGold.copy(alpha = 0.2f) else Color.Transparent,
-        modifier = modifier.padding(horizontal = 4.dp),
+        shape = RoundedCornerShape(13.dp),
+        color = if (selected) RoyalGold.copy(alpha = 0.22f) else Color.Transparent,
+        border = if (selected) BorderStroke(1.dp, RoyalGold.copy(alpha = 0.55f)) else null,
+        modifier = modifier.padding(horizontal = 3.dp),
     ) {
         Column(
             modifier = Modifier.padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            if (selected) {
+                Box(
+                    modifier = Modifier
+                        .width(22.dp)
+                        .height(2.5.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(RoyalGold),
+                )
+            } else {
+                Spacer(modifier = Modifier.height(2.5.dp))
+            }
             Text(icon, fontSize = 18.sp)
             Text(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-                color = if (selected) RoyalGold else Color.White.copy(alpha = 0.72f),
+                color = if (selected) RoyalGold else Color.White.copy(alpha = 0.82f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1077,3 +1448,82 @@ private fun SnakesSetupDialog(
         }
     }
 }
+
+@Preview(name = "Home Hub v2.2", widthDp = 390, heightDp = 820, showBackground = true, backgroundColor = 0xFF06102A)
+@Composable
+private fun HomeHubV22Preview() {
+    val rainbowBrush = Brush.linearGradient(RainbowStops)
+    val theme = SeasonalThemeEngine.resolveTheme(FestivalType.DIWALI)
+    val sampleHub = AppHubState(
+        coins = 2450,
+        diamonds = 65,
+        equippedPetId = PetCompanion.OWL.id,
+    )
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = RoyalGold,
+            secondary = RoyalGold,
+            background = Color(0xFF071436),
+            surface = Color(0xFF102A63),
+            onPrimary = Color(0xFF111827),
+            onBackground = Color.White,
+            onSurface = Color.White,
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(rainbowBrush)
+                .padding(5.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF0D2156), Color(0xFF091A44), Color(0xFF06112E))))
+                .border(1.5.dp, RoyalGold.copy(alpha = 0.72f), RoundedCornerShape(22.dp)),
+        ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                HubWindowControlBar(
+                    isFullscreen = false,
+                    onMinimize = {},
+                    onToggleFullscreen = {},
+                    onClose = {},
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+                TopEconomyBar(
+                    coins = sampleHub.coins,
+                    diamonds = sampleHub.diamonds,
+                    onAddCoins = {},
+                    onAddDiamonds = {},
+                    onOpenStore = {},
+                    onOpenSettings = {},
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    HomeGridScreen(
+                        hub = sampleHub,
+                        labels = localizedLabels(AppLanguage.ENGLISH),
+                        boardTheme = theme,
+                        rainbowBrush = rainbowBrush,
+                        onOpenComputer = {},
+                        onOpenPassAndPlay = {},
+                        onOpenSnakes = {},
+                        onOpenTournament = {},
+                        onResumeSaved = {},
+                        onDeleteSaved = {},
+                        onOpenSpin = {},
+                        onOpenTutorial = {},
+                    )
+                }
+                BottomNavigationBar(
+                    currentScreen = AppScreen.HOME,
+                    labels = localizedLabels(AppLanguage.ENGLISH),
+                    onSelect = {},
+                )
+            }
+        }
+    }
+}
+

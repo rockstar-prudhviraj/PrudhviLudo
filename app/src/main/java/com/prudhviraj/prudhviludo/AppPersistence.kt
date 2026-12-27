@@ -337,7 +337,11 @@ object AppPersistence {
                 }
                 TokenState(id = id, color = color, progress = progress)
             }
-            if (tokens.isEmpty()) return null
+            if (tokens.size != active.size * TOKENS_PER_PLAYER ||
+                tokens.map { it.color to it.id }.distinct().size != tokens.size
+            ) {
+                return null
+            }
 
             val winnersArr = obj.getJSONArray("winners")
             val winners = (0 until winnersArr.length())
