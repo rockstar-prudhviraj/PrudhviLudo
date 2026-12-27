@@ -179,4 +179,41 @@ class LudoRulesTest {
             assertTrue(theme.greeting.isNotBlank())
         }
     }
+
+    @Test
+    fun snakesSerpentineGridCovers100UniqueSquares() {
+        val cells = (1..100).map { snakeSquareToGrid(it) }
+        assertEquals(100, cells.size)
+        assertEquals(100, cells.toSet().size)
+        cells.forEach { (col, row) ->
+            assertTrue("col out of bounds: $col", col in 0..9)
+            assertTrue("row out of bounds: $row", row in 0..9)
+        }
+        // Check exact serpentine row reversals
+        assertEquals(0 to 9, snakeSquareToGrid(1))
+        assertEquals(9 to 9, snakeSquareToGrid(10))
+        assertEquals(9 to 8, snakeSquareToGrid(11))
+        assertEquals(0 to 8, snakeSquareToGrid(20))
+        assertEquals(9 to 0, snakeSquareToGrid(91))
+        assertEquals(0 to 0, snakeSquareToGrid(100))
+        // Check out-of-range inputs clamp safely without crashing
+        assertEquals(0 to 9, snakeSquareToGrid(-5))
+        assertEquals(0 to 9, snakeSquareToGrid(0))
+        assertEquals(0 to 0, snakeSquareToGrid(150))
+    }
+
+    @Test
+    fun snakesLayoutsHaveNoChainedEndpoints() {
+        SnakesLayout.entries.forEach { layout ->
+            val allStarts = layout.snakes.keys + layout.ladders.keys
+            layout.snakes.forEach { (head, tail) ->
+                assertFalse("${layout.id} snake tail $tail lands on another start", tail in allStarts)
+                assertTrue("${layout.id} snake head $head != tail $tail", head != tail)
+            }
+            layout.ladders.forEach { (bottom, top) ->
+                assertFalse("${layout.id} ladder top $top lands on another start", top in allStarts)
+                assertTrue("${layout.id} ladder bottom $bottom != top $top", bottom != top)
+            }
+        }
+    }
 }

@@ -640,10 +640,16 @@ class LudoViewModel : ViewModel() {
             )
             return
         }
+        if (s.isStarted) return
+        val safeCount = s.playerCount.coerceIn(2, 4)
+        val safeTurn = s.currentPlayerIndex.coerceIn(0, safeCount - 1)
         _hubState.value = _hubState.value.copy(
             snakesState = s.copy(
+                playerCount = safeCount,
+                currentPlayerIndex = safeTurn,
+                isRolling = false,
                 isStarted = true,
-                statusMessage = "Game resumed! Player ${s.currentPlayerIndex + 1}'s turn.",
+                statusMessage = "Game resumed! Player ${safeTurn + 1}'s turn.",
             )
         )
         scheduleSnakesBotIfNeeded()
@@ -692,12 +698,20 @@ class LudoViewModel : ViewModel() {
             delay(320.milliseconds)
 
             val latest = _hubState.value.snakesState
-            if (!latest.isStarted || latest.winnerIndex != null) return@launch
+            if (!latest.isStarted || latest.winnerIndex != null) {
+                if (latest.isRolling) {
+                    _hubState.value = _hubState.value.copy(snakesState = latest.copy(isRolling = false))
+                }
+                return@launch
+            }
 
             val rolled = Random.nextInt(1, 7)
             val idx = latest.currentPlayerIndex
-            if (latest.playerCount <= 0 || idx !in latest.positions.indices) return@launch
-            val oldPos = latest.positions[idx]
+            if (latest.playerCount <= 0 || idx !in latest.positions.indices) {
+                _hubState.value = _hubState.value.copy(snakesState = latest.copy(isRolling = false))
+                return@launch
+            }
+            val oldPos = latest.positions[idx].coerceIn(1, 100)
             val candidate = oldPos + rolled
             var newPos = if (candidate <= 100) candidate else oldPos
             var note = "P${idx + 1} rolled $rolled"
